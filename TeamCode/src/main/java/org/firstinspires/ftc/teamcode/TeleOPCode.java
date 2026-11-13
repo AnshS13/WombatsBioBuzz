@@ -261,56 +261,43 @@ public class TeleOPCode extends LinearOpMode
     }
     
     // this is untested as of 10/22/2026 at 2:21pm
-    public void Turret()
-    {
+    public void Turret() {
         // Toggle auto-aim
-//        if (gamepad2.dpadLeftWasPressed())
-//        {
-//            autoAim = !autoAim;
-//        }
-//
-//        if (autoAim)
-//        {
-//            LLResult result = limelight.getLatestResult();
-//
-//            if (result != null && result.isValid())
-//            {
-//                double horizontalOffset = result.getTx();
-//
-//                telemetry.addData("Auto Aim", "Active");
-//                telemetry.addData("AprilTag TX", "%.2f", horizontalOffset);
-//
-//                if (Math.abs(horizontalOffset) > degreeOfError)
-//                {
-//                    double turretPower = Range.clip(horizontalOffset * speedModifier, -0.5, 0.5);
-//
-//                    turretMotor.setPower(-turretPower);
-//                }
-//                else
-//                {
-//                    turretMotor.setPower(0);
-//                }
-//            }
-//        if (!autoAim)
-//            {
-                // Stop if the target is lost
-                if(gamepad2.right_stick_x > 0.2)
-                {
-                    turretMotor.setPower(1);
+        if (gamepad2.dpadLeftWasPressed()) {
+            autoAim = !autoAim;
+        }
+
+        if (autoAim) {
+            LLResult result = limelight.getLatestResult();
+
+            if (result != null && result.isValid()) {
+                double horizontalOffset = result.getTx();
+
+                telemetry.addData("Auto Aim", "Active");
+                telemetry.addData("AprilTag TX", "%.2f", horizontalOffset);
+
+                if (Math.abs(horizontalOffset) > degreeOfError) {
+                    double turretPower = Range.clip(horizontalOffset * speedModifier, -0.5, 0.5);
+
+                    turretMotor.setPower(-turretPower);
+                } else {
+                    turretMotor.setPower(0);
                 }
-                else if (gamepad2.right_stick_x < -0.2)
-                {
-                     turretMotor.setPower(-1);
+            }
+            if (!autoAim) {
+                // Stop if the target is lost
+                if (gamepad2.right_stick_x > 0.2) {
+                    turretMotor.setPower(1);
+                } else if (gamepad2.right_stick_x < -0.2) {
+                    turretMotor.setPower(-1);
                 }
                 turretMotor.setPower(0);
                 telemetry.addData("Auto Aim", "No target");
-            //}
+            }
+        } else {
+            telemetry.addData("Auto Aim", "Off");
         }
-//        else
-//        {
-//            telemetry.addData("Auto Aim", "Off");
-//        }
-
+    }
 
     public void Flywheel()
     {
@@ -371,6 +358,12 @@ public class TeleOPCode extends LinearOpMode
         {
             flowerRamp.setPosition(1);
         }
+    }
+
+    public double getDistanceMeters(double ofset){
+        return Math.sin()
+
+
     }
 
 }
