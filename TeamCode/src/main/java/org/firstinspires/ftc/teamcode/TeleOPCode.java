@@ -27,9 +27,16 @@ public class TeleOPCode extends LinearOpMode
 {
     Limelight3A limelight;
     boolean autoAim = false;
-    double speedModifier = 0.03;
-    double degreeOfError = 4.0;
+    double speedModifier = 0.025;
+    double degreeOfError = 5.0;
+    double filteredTX = 0;
+    double smoothingFactor = 0.2;
 
+    double minTurretPower = 0.08;
+    double maxTurretPower = 0.4;
+
+    double previousTurretPower = 0;
+    double maxPowerChange = 0.025;
     double distanceMeters;
     double distanceInches;
     DcMotor frontLeft;
@@ -50,8 +57,7 @@ public class TeleOPCode extends LinearOpMode
     double shooterP = 48.42232;
     //109.772
     double shooterF = 16.66483334;
-    double shooterD = 0;
-    double ShootingVelocity = 0;
+    int ShootingVelocity = 0;
 
     int highVelo = 1250;
     int lowVelo = 1000;
@@ -87,11 +93,17 @@ public class TeleOPCode extends LinearOpMode
         intake = hardwareMap.get(DcMotor.class, "intake");
 
         flowerRamp = hardwareMap.get(Servo.class, "flowerRamp");
+        limelight = hardwareMap.get(Limelight3A.class, "limelight");
+        limelight.pipelineSwitch(0);
+        limelight.start();
 
-        PIDFCoefficients pidfCoefficients = new PIDFCoefficients(shooterP, 0 ,  shooterD, shooterF);
+
+        PIDFCoefficients pidfCoefficients = new PIDFCoefficients(shooterP, 0 ,  0, shooterF);
         flywheel.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfCoefficients);
         waitForStart();
         telemetry.addData("Telemetry", "Called");
+
+
 
 
 
@@ -263,39 +275,80 @@ public class TeleOPCode extends LinearOpMode
     // this is untested as of 10/22/2026 at 2:21pm
     public void Turret() {
         // Toggle auto-aim
-        if (gamepad2.dpadLeftWasPressed()) {
+        if (gamepad2.squareWasPressed())
+        {
             autoAim = !autoAim;
+            telemetry.addData("Auto Aim", autoAim);
+
         }
 
-        if (autoAim) {
+        if (autoAim)
+        {
             LLResult result = limelight.getLatestResult();
 
-            if (result != null && result.isValid()) {
+            if (result != null && result.isValid())
+            {
                 double horizontalOffset = result.getTx();
+
+                // Smooth out Limelight readings
+                filteredTX = (smoothingFactor * horizontalOffset)
+                        + ((1 - smoothingFactor) * filteredTX);
 
                 telemetry.addData("Auto Aim", "Active");
                 telemetry.addData("AprilTag TX", "%.2f", horizontalOffset);
+                telemetry.addData("Filtered TX", "%.2f", filteredTX);
 
-                if (Math.abs(horizontalOffset) > degreeOfError) {
-                    double turretPower = Range.clip(horizontalOffset * speedModifier, -0.5, 0.5);
+                double targetPower = 0;
 
-                    turretMotor.setPower(-turretPower);
-                } else {
-                    turretMotor.setPower(0);
+                if (Math.abs(filteredTX) > degreeOfError)
+                {
+                    targetPower = Range.clip(
+                            filteredTX * speedModifier,
+                            -maxTurretPower,
+                            maxTurretPower
+                    );
+
+                    // Minimum power to overcome motor friction
+                    if (Math.abs(targetPower) < minTurretPower)
+                    {
+                        targetPower = Math.signum(targetPower) * minTurretPower;
+                    }
                 }
+
+                // Gradually change motor power
+                double powerChange = Range.clip(
+                        targetPower - previousTurretPower,
+                        -maxPowerChange,
+                        maxPowerChange
+                );
+
+                previousTurretPower += powerChange;
+
+                turretMotor.setPower(-previousTurretPower);
             }
-            if (!autoAim) {
-                // Stop if the target is lost
-                if (gamepad2.right_stick_x > 0.2) {
-                    turretMotor.setPower(1);
-                } else if (gamepad2.right_stick_x < -0.2) {
-                    turretMotor.setPower(-1);
-                }
+            else
+            {
                 turretMotor.setPower(0);
-                telemetry.addData("Auto Aim", "No target");
+                previousTurretPower = 0;
+                telemetry.addData("Auto Aim", "Target Lost");
             }
-        } else {
-            telemetry.addData("Auto Aim", "Off");
+        }
+        if (!autoAim)
+        {
+            // Stop if the target is lost
+            if (gamepad2.right_stick_x > 0.2)
+            {
+                turretMotor.setPower(1);
+            }
+            else if (gamepad2.right_stick_x < -0.2)
+            {
+                turretMotor.setPower(-1);
+            }
+            else
+            {
+               turretMotor.setPower(0);
+            }
+            telemetry.addData("Auto Aim", autoAim);
         }
     }
 
@@ -360,10 +413,11 @@ public class TeleOPCode extends LinearOpMode
         }
     }
 
-    public double getDistanceMeters(double ofset){
-        return Math.sin()
+    public double getDistanceMeters(double ofset)
+    {
+        //return Math.sin()
 
-
+        return 0.0;
     }
 
 }
