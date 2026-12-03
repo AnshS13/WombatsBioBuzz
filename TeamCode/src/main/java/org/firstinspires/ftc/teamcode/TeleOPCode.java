@@ -34,7 +34,7 @@ public class TeleOPCode extends LinearOpMode
 
     final double cameraAngle = Math.PI/6;
     final double hiveHeight = 155; //in centimeters
-    double minTurretPower = 0.1;
+    double minTurretPower = 0.2;
     double maxTurretPower = 0.7;
 
     double previousTurretPower = 0;
@@ -277,12 +277,12 @@ public class TeleOPCode extends LinearOpMode
     // this is untested as of 10/22/2026 at 2:21pm
     public void Turret() {
         // Toggle auto-aim
-//        if (gamepad2.squareWasPressed())
-//        {
-//            autoAim = !autoAim;
-//            telemetry.addData("Auto Aim", autoAim);
-//
-//        }
+        if (gamepad2.squareWasPressed())
+        {
+            autoAim = !autoAim;
+            telemetry.addData("Auto Aim", autoAim);
+
+        }
 
         if (autoAim)
         {
@@ -297,7 +297,7 @@ public class TeleOPCode extends LinearOpMode
                 telemetry.addData("AprilTag TX", "%.2f", horizontalOffset);
 
                 double targetPower = 0;
-                if(getDistanceMeters(horizontalOffset) > 87.5)
+                if(getDistanceMeters(horizontalOffset) < 87.5)
                 {
                     ShootingVelocity = 1260;
                 }
