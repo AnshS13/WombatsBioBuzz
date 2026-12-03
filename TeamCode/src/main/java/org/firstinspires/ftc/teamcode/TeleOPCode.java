@@ -27,13 +27,15 @@ public class TeleOPCode extends LinearOpMode
 {
     Limelight3A limelight;
     boolean autoAim = false;
-    double speedModifier = 0.025;
+    double speedModifier = 0.05    ;
     double degreeOfError = 5.0;
     double filteredTX = 0;
     double smoothingFactor = 0.2;
 
-    double minTurretPower = 0.08;
-    double maxTurretPower = 0.4;
+    final double cameraAngle = Math.PI/6;
+    final double hiveHeight = 155; //in centimeters
+    double minTurretPower = 0.1;
+    double maxTurretPower = 0.7;
 
     double previousTurretPower = 0;
     double maxPowerChange = 0.025;
@@ -54,12 +56,12 @@ public class TeleOPCode extends LinearOpMode
     Servo flowerRamp;
     String color = "";
 
-    double shooterP = 48.42232;
+    double shooterP = 47.32232;
     //109.772
-    double shooterF = 16.66483334;
-    int ShootingVelocity = 0;
+    double shooterF = 16.07483334;
+    int ShootingVelocity = 1250;
 
-    int highVelo = 1250;
+    double highVelo = 1250;
     int lowVelo = 1000;
 
     double currentTarget = highVelo;
@@ -136,11 +138,11 @@ public class TeleOPCode extends LinearOpMode
 //
 //                if(gamepad2.squareWasPressed())
 //                {
-//                    shooterD -= stepSizes[stepIndex];
+//                    highVelo -= stepSizes[stepIndex];
 //                }
 //                if (gamepad2.circleWasPressed())
 //                {
-//                    shooterD += stepSizes[stepIndex];
+//                    highVelo += stepSizes[stepIndex];
 //                }
 //
 //                if(gamepad2.dpadUpWasPressed())
@@ -151,15 +153,15 @@ public class TeleOPCode extends LinearOpMode
 //                {
 //                    shooterP += stepSizes[stepIndex];
 //                }
-
-
+//
+//
                 double currVelo = flywheel.getVelocity();
-                double error = currentTarget - currVelo;
+                double error = ShootingVelocity - currVelo;
 
                 pidfCoefficients = new PIDFCoefficients(shooterP, 0 ,  0, shooterF);
                 flywheel.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfCoefficients);
 
-                telemetry.addData("Target Velo", currentTarget);
+                telemetry.addData("Target Velo", ShootingVelocity);
                 telemetry.addData("Current Velo", currVelo);
                 telemetry.addData("Error", "%.2f", error);
                 telemetry.addLine("--------------------------------");
@@ -168,13 +170,12 @@ public class TeleOPCode extends LinearOpMode
                 telemetry.addData("Step Size", "%.10f", stepSizes[stepIndex]);
                 telemetry.addData("Ramp Servo Position" , flowerRamp.getPosition());
 
-
+                Turret();
                 //BallColor();
                 Omnimovement();
                 Intakes();
                 rampMovement();
                 // both of these classes are untested as of 10/22/2026 at 2:21pm
-                Turret();
                 Flywheel();
                 //Shooting();
                 Transfer();
@@ -237,13 +238,14 @@ public class TeleOPCode extends LinearOpMode
             the 1.0 is the base case so that slow movement can be achieved.
             */
 
-            frontLeft.setPower(frontLeft_Vector / ratioControl);
-            frontRight.setPower(frontRight_Vector / ratioControl);
-            backLeft.setPower(backLeft_Vector / ratioControl);
-            backRight.setPower(backRight_Vector / ratioControl);
+            frontLeft.setPower ((frontLeft_Vector / ratioControl) * 0.8);
+            frontRight.setPower ((frontRight_Vector / ratioControl)* 0.8);
+            backLeft.setPower ((backLeft_Vector / ratioControl)* 0.8);
+            backRight.setPower((backRight_Vector / ratioControl)* 0.8);
 
         }
-        else{
+        else
+        {
             frontLeft.setPower(0);
             frontRight.setPower(0);
             backLeft.setPower(0);
@@ -275,12 +277,12 @@ public class TeleOPCode extends LinearOpMode
     // this is untested as of 10/22/2026 at 2:21pm
     public void Turret() {
         // Toggle auto-aim
-        if (gamepad2.squareWasPressed())
-        {
-            autoAim = !autoAim;
-            telemetry.addData("Auto Aim", autoAim);
-
-        }
+//        if (gamepad2.squareWasPressed())
+//        {
+//            autoAim = !autoAim;
+//            telemetry.addData("Auto Aim", autoAim);
+//
+//        }
 
         if (autoAim)
         {
@@ -290,23 +292,23 @@ public class TeleOPCode extends LinearOpMode
             {
                 double horizontalOffset = result.getTx();
 
-                // Smooth out Limelight readings
-                filteredTX = (smoothingFactor * horizontalOffset)
-                        + ((1 - smoothingFactor) * filteredTX);
-
                 telemetry.addData("Auto Aim", "Active");
+                telemetry.addData("Distance From Degrees", getDistanceMeters(horizontalOffset));
                 telemetry.addData("AprilTag TX", "%.2f", horizontalOffset);
-                telemetry.addData("Filtered TX", "%.2f", filteredTX);
 
                 double targetPower = 0;
-
-                if (Math.abs(filteredTX) > degreeOfError)
+                if(getDistanceMeters(horizontalOffset) > 87.5)
                 {
-                    targetPower = Range.clip(
-                            filteredTX * speedModifier,
-                            -maxTurretPower,
-                            maxTurretPower
-                    );
+                    ShootingVelocity = 1260;
+                }
+                else
+                {
+                    ShootingVelocity = 1250;
+                }
+
+                if (Math.abs(horizontalOffset) > degreeOfError)
+                {
+                    targetPower = Range.clip(horizontalOffset * speedModifier, -maxTurretPower, maxTurretPower);
 
                     // Minimum power to overcome motor friction
                     if (Math.abs(targetPower) < minTurretPower)
@@ -338,11 +340,11 @@ public class TeleOPCode extends LinearOpMode
             // Stop if the target is lost
             if (gamepad2.right_stick_x > 0.2)
             {
-                turretMotor.setPower(1);
+                turretMotor.setPower(0.3);
             }
             else if (gamepad2.right_stick_x < -0.2)
             {
-                turretMotor.setPower(-1);
+                turretMotor.setPower(-0.3);
             }
             else
             {
@@ -356,7 +358,7 @@ public class TeleOPCode extends LinearOpMode
     {
         if(gamepad2.right_trigger >= 0.5)
         {
-            flywheel.setVelocity(currentTarget);
+            flywheel.setVelocity(ShootingVelocity);
         }
         else if(gamepad2.right_trigger <= 0.2)
         {
@@ -413,11 +415,11 @@ public class TeleOPCode extends LinearOpMode
         }
     }
 
-    public double getDistanceMeters(double ofset)
+    public double getDistanceMeters(double offset)/*Offset should be in Degrees*/
     {
-        //return Math.sin()
+        return hiveHeight/Math.sin(cameraAngle+(offset*(Math.PI/180)));
 
-        return 0.0;
+//        return 0.0;
     }
 
 }
