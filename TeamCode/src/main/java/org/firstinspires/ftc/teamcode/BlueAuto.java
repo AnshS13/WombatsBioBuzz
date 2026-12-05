@@ -12,7 +12,7 @@ import com.qualcomm.robotcore.util.Range;
 //This is a test comment in the local file
 //Now I am dangerously changing in the remote.
 
-@Autonomous(name = "Red Auton Code", group = "Autonomous")
+@Autonomous(name = "Blue Auton Code", group = "Autonomous")
 public class BlueAuto extends LinearOpMode {
     DcMotor frontLeft;
 

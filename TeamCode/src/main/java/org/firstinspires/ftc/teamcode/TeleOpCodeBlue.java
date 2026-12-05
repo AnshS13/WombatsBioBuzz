@@ -34,8 +34,8 @@ public class TeleOpCodeBlue extends LinearOpMode
 
     final double cameraAngle = Math.PI/6;
     final double hiveHeight = 155; //in centimeters
-    double minTurretPower = 0.2;
-    double maxTurretPower = 0.7;
+    double minTurretPower = 0.05;
+    double maxTurretPower = 0.4;
 
     double previousTurretPower = 0;
     double maxPowerChange = 0.025;
@@ -297,7 +297,7 @@ public class TeleOpCodeBlue extends LinearOpMode
                 telemetry.addData("AprilTag TX", "%.2f", horizontalOffset);
 
                 double targetPower = 0;
-                if(getDistanceMeters(horizontalOffset) < 87.5)
+                if(getDistanceMeters(horizontalOffset) < 350)
                 {
                     ShootingVelocity = 1260;
                 }
@@ -317,16 +317,8 @@ public class TeleOpCodeBlue extends LinearOpMode
                     }
                 }
 
-                // Gradually change motor power
-                double powerChange = Range.clip(
-                        targetPower - previousTurretPower,
-                        -maxPowerChange,
-                        maxPowerChange
-                );
 
-                previousTurretPower += powerChange;
-
-                turretMotor.setPower(-previousTurretPower);
+                turretMotor.setPower(-targetPower);
             }
             else
             {
