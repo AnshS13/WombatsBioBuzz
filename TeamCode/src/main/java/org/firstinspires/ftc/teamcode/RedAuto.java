@@ -30,7 +30,7 @@ public class RedAuto extends LinearOpMode {
 
     String color = "";
 
-    double ShootingVelocity = 1250;
+    double ShootingVelocity = 850;
 
     double highVelo = 1250;
     double lowVelo = 1000;
@@ -113,67 +113,16 @@ public class RedAuto extends LinearOpMode {
     }
     public void moveForward(int time)
     {
-        setMotorsPower(0.7,0.7,0.7,0.7);
+        setMotorsPower(0.5,0.5,0.5,0.5);
         sleep(time);
         setMotorsPower(0,0,0,0);
     }
 
     public void shootFour(int time)
     {
-        flywheel.setPower(ShootingVelocity);
-        autoAim = true;
-        if (autoAim)
-        {
-            LLResult result = limelight.getLatestResult();
 
-            if (result != null && result.isValid())
-            {
-                double horizontalOffset = result.getTx();
-
-                telemetry.addData("Auto Aim", "Active");
-                telemetry.addData("Distance From Degrees", getDistanceMeters(horizontalOffset));
-                telemetry.addData("AprilTag TX", "%.2f", horizontalOffset);
-
-                double targetPower = 0;
-                if(getDistanceMeters(horizontalOffset) < 87.5)
-                {
-                    ShootingVelocity = 1260;
-                }
-                else
-                {
-                    ShootingVelocity = 1250;
-                }
-
-                if (Math.abs(horizontalOffset) > degreeOfError)
-                {
-                    targetPower = Range.clip(horizontalOffset * speedModifier, -maxTurretPower, maxTurretPower);
-
-                    // Minimum power to overcome motor friction
-                    if (Math.abs(targetPower) < minTurretPower)
-                    {
-                        targetPower = Math.signum(targetPower) * minTurretPower;
-                    }
-                }
-
-                // Gradually change motor power
-                double powerChange = Range.clip(
-                        targetPower - previousTurretPower,
-                        -maxPowerChange,
-                        maxPowerChange
-                );
-
-                previousTurretPower += powerChange;
-
-                turretMotor.setPower(-previousTurretPower);
-            }
-            else
-            {
-                turretMotor.setPower(0);
-                previousTurretPower = 0;
-                telemetry.addData("Auto Aim", "Target Lost");
-            }
-        }
-        sleep(500);
+        flywheel.setVelocity(ShootingVelocity);
+        sleep(1000);
         intake.setPower(1);
         transfer.setPower(-1);
         sleep(time);

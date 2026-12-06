@@ -30,7 +30,7 @@ public class BlueAuto extends LinearOpMode {
 
     String color = "";
 
-    double ShootingVelocity = 1250;
+    double ShootingVelocity = 950;
 
     double highVelo = 1250;
     double lowVelo = 1000;
@@ -121,58 +121,6 @@ public class BlueAuto extends LinearOpMode {
     public void shootFour(int time)
     {
         flywheel.setPower(ShootingVelocity);
-        autoAim = true;
-        if (autoAim)
-        {
-            LLResult result = limelight.getLatestResult();
-
-            if (result != null && result.isValid())
-            {
-                double horizontalOffset = result.getTx();
-
-                telemetry.addData("Auto Aim", "Active");
-                telemetry.addData("Distance From Degrees", getDistanceMeters(horizontalOffset));
-                telemetry.addData("AprilTag TX", "%.2f", horizontalOffset);
-
-                double targetPower = 0;
-                if(getDistanceMeters(horizontalOffset) < 87.5)
-                {
-                    ShootingVelocity = 1260;
-                }
-                else
-                {
-                    ShootingVelocity = 1250;
-                }
-
-                if (Math.abs(horizontalOffset) > degreeOfError)
-                {
-                    targetPower = Range.clip(horizontalOffset * speedModifier, -maxTurretPower, maxTurretPower);
-
-                    // Minimum power to overcome motor friction
-                    if (Math.abs(targetPower) < minTurretPower)
-                    {
-                        targetPower = Math.signum(targetPower) * minTurretPower;
-                    }
-                }
-
-                // Gradually change motor power
-                double powerChange = Range.clip(
-                        targetPower - previousTurretPower,
-                        -maxPowerChange,
-                        maxPowerChange
-                );
-
-                previousTurretPower += powerChange;
-
-                turretMotor.setPower(-previousTurretPower);
-            }
-            else
-            {
-                turretMotor.setPower(0);
-                previousTurretPower = 0;
-                telemetry.addData("Auto Aim", "Target Lost");
-            }
-        }
         sleep(500);
         intake.setPower(1);
         transfer.setPower(-1);

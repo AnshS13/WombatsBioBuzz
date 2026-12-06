@@ -288,7 +288,7 @@ public class TeleOPCodeRed extends LinearOpMode
                 telemetry.addData("AprilTag TX", "%.2f", horizontalOffset);
 
                 double targetPower = 0;
-                if(getDistanceMeters(horizontalOffset) < 87.5)
+                if(getDistanceMeters(horizontalOffset) < 350)
                 {
                     ShootingVelocity = 1260;
                 }
@@ -308,16 +308,8 @@ public class TeleOPCodeRed extends LinearOpMode
                     }
                 }
 
-                // Gradually change motor power
-                double powerChange = Range.clip(
-                        targetPower - previousTurretPower,
-                        -maxPowerChange,
-                        maxPowerChange
-                );
 
-                previousTurretPower += powerChange;
-
-                turretMotor.setPower(-previousTurretPower);
+                turretMotor.setPower(-targetPower);
             }
             else
             {
@@ -325,6 +317,7 @@ public class TeleOPCodeRed extends LinearOpMode
                 previousTurretPower = 0;
                 telemetry.addData("Auto Aim", "Target Lost");
             }
+
         }
         if (!autoAim)
         {
