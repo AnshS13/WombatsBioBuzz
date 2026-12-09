@@ -282,9 +282,10 @@ public class TeleOPCodeRed extends LinearOpMode
             if (result != null && result.isValid())
             {
                 double horizontalOffset = result.getTx();
+                double vOffset = result.getTy();
 
                 telemetry.addData("Auto Aim", "Active");
-                telemetry.addData("Distance From Degrees", getDistanceMeters(horizontalOffset));
+                telemetry.addData("Distance From Degrees", getDistanceMeters(vOffset));
                 telemetry.addData("AprilTag TX", "%.2f", horizontalOffset);
 
                 double targetPower = 0;
@@ -310,6 +311,15 @@ public class TeleOPCodeRed extends LinearOpMode
 
 
                 turretMotor.setPower(-targetPower);
+                if (Math.abs(horizontalOffset) < degreeOfError)
+                {
+                    flywheel.setVelocity(ShootingVelocity);
+                    if(flywheel.getVelocity() > 1200 && flywheel.getVelocity() < 1300)
+                    {
+                        intake.setPower(-1);
+                        transfer.setPower(-1);
+                    }
+                }
             }
             else
             {
@@ -399,9 +409,9 @@ public class TeleOPCodeRed extends LinearOpMode
         }
     }
 
-    public double getDistanceMeters(double offset)/*Offset should be in Degrees*/
+    public double getDistanceMeters(double vericalOffset)/*Offset should be in Degrees*/
     {
-        return hiveHeight/Math.sin(cameraAngle+(offset*(Math.PI/180)));
+        return hiveHeight/Math.sin(cameraAngle+(vericalOffset*(Math.PI/180)));
 
 //        return 0.0;
     }
