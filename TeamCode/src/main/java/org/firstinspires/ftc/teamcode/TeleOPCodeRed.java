@@ -18,14 +18,14 @@ public class TeleOPCodeRed extends LinearOpMode
 {
     Limelight3A limelight;
     boolean autoAim = false;
-    double speedModifier = 0.05    ;
-    double degreeOfError = 5.0;
+    double speedModifier = 0.04;
+    double degreeOfError = 6.0;
     double filteredTX = 0;
     double smoothingFactor = 0.2;
 
     final double cameraAngle = Math.PI/6;
     final double hiveHeight = 155; //in centimeters
-    double minTurretPower = 0.05;
+    double minTurretPower = 0.025;
     double maxTurretPower = 0.4;
 
     double previousTurretPower = 0;
@@ -229,10 +229,10 @@ public class TeleOPCodeRed extends LinearOpMode
             the 1.0 is the base case so that slow movement can be achieved.
             */
 
-            frontLeft.setPower ((frontLeft_Vector / ratioControl) * 0.8);
-            frontRight.setPower ((frontRight_Vector / ratioControl)* 0.8);
-            backLeft.setPower ((backLeft_Vector / ratioControl)* 0.8);
-            backRight.setPower((backRight_Vector / ratioControl)* 0.8);
+            frontLeft.setPower ((frontLeft_Vector / ratioControl));
+            frontRight.setPower ((frontRight_Vector / ratioControl));
+            backLeft.setPower ((backLeft_Vector / ratioControl));
+            backRight.setPower((backRight_Vector / ratioControl));
 
         }
         else
@@ -289,14 +289,7 @@ public class TeleOPCodeRed extends LinearOpMode
                 telemetry.addData("AprilTag TX", "%.2f", horizontalOffset);
 
                 double targetPower = 0;
-                if(getDistanceMeters(horizontalOffset) < 350)
-                {
-                    ShootingVelocity = 1260;
-                }
-                else
-                {
-                    ShootingVelocity = 1250;
-                }
+
 
                 if (Math.abs(horizontalOffset) > degreeOfError)
                 {
@@ -311,15 +304,16 @@ public class TeleOPCodeRed extends LinearOpMode
 
 
                 turretMotor.setPower(-targetPower);
-                if (Math.abs(horizontalOffset) < degreeOfError)
-                {
-                    flywheel.setVelocity(ShootingVelocity);
-                    if(flywheel.getVelocity() > 1200 && flywheel.getVelocity() < 1300)
-                    {
-                        intake.setPower(-1);
-                        transfer.setPower(-1);
-                    }
-                }
+                telemetry.addData("Turret Power", -targetPower);
+//                if (Math.abs(horizontalOffset) < degreeOfError)
+//                {
+//                    flywheel.setVelocity(ShootingVelocity);
+//                    if(flywheel.getVelocity() > 1220 && flywheel.getVelocity() < 1280)
+//                    {
+//                        intake.setPower(-1);
+//                        transfer.setPower(-1);
+//                    }
+//                }
             }
             else
             {
