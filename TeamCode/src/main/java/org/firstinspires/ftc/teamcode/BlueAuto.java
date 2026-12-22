@@ -30,7 +30,7 @@ public class BlueAuto extends LinearOpMode {
 
     String color = "";
 
-    double ShootingVelocity = 950;
+    double ShootingVelocity = 1260;
 
     double highVelo = 1250;
     double lowVelo = 1000;
@@ -86,7 +86,8 @@ public class BlueAuto extends LinearOpMode {
         if (opModeIsActive())
         {
 
-            shootFour(1000);
+            shootFour(5000);
+            telemetry.update();
             //intake.setPower(1267);
             sleep(1000);
             //shooter.setVelocity(0);
@@ -120,14 +121,33 @@ public class BlueAuto extends LinearOpMode {
 
     public void shootFour(int time)
     {
-        flywheel.setPower(ShootingVelocity);
-        sleep(500);
-        intake.setPower(1);
+        flywheel.setVelocity(ShootingVelocity);
+        telemetry.addData("Shooting Velo", flywheel.getVelocity());
+        sleep(2000);
+        intake.setPower(-1);
         transfer.setPower(-1);
-        sleep(time);
+        sleep(500);
         intake.setPower(0);
         transfer.setPower(0);
-        flywheel.setPower(0);
+        sleep(200);
+        intake.setPower(-1);
+        transfer.setPower(-1);
+        sleep(500);
+        intake.setPower(0);
+        transfer.setPower(0);
+        sleep(200);
+        intake.setPower(-1);
+        transfer.setPower(-1);
+        sleep(500);
+        intake.setPower(0);
+        transfer.setPower(0);
+        sleep(200);
+        intake.setPower(-1);
+        transfer.setPower(-1);
+        sleep(500);
+        intake.setPower(0);
+        transfer.setPower(0);
+        flywheel.setVelocity(0);
     }
     public double getDistanceMeters(double offset)/*Offset should be in Degrees*/
     {

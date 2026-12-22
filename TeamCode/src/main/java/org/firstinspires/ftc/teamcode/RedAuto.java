@@ -30,7 +30,7 @@ public class RedAuto extends LinearOpMode {
 
     String color = "";
 
-    double ShootingVelocity = 850;
+    double ShootingVelocity = 1260;
 
     double highVelo = 1250;
     double lowVelo = 1000;
@@ -86,7 +86,7 @@ public class RedAuto extends LinearOpMode {
         if (opModeIsActive())
         {
 
-            shootFour(1000);
+            shootFour(5000);
             //intake.setPower(1267);
             sleep(1000);
             //shooter.setVelocity(0);
@@ -122,13 +122,13 @@ public class RedAuto extends LinearOpMode {
     {
 
         flywheel.setVelocity(ShootingVelocity);
-        sleep(1000);
+        sleep(2000);
         intake.setPower(1);
         transfer.setPower(-1);
         sleep(time);
         intake.setPower(0);
         transfer.setPower(0);
-        flywheel.setPower(0);
+        flywheel.setVelocity(0);
     }
     public double getDistanceMeters(double offset)/*Offset should be in Degrees*/
     {

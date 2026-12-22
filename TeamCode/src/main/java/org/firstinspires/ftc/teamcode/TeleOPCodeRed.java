@@ -383,7 +383,7 @@ public class TeleOPCodeRed extends LinearOpMode
         }
         else if(gamepad1.leftTriggerWasPressed())
         {
-            intake.setPower(0.3)                                                                                                                                                                                                 ;
+            intake.setPower(1)                                                                                                                                                                                                 ;
         }
         else if(gamepad1.leftTriggerWasReleased())
         {
