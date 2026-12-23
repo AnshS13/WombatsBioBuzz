@@ -9,11 +9,30 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.util.Range;
+
+import static com.pedropathing.api.Paths.*;
+import com.pedropathing.api.Paths;
+
+import com.pedropathing.api.PoseFactory;
+import com.pedropathing.follower.Follower;
+import com.pedropathing.math.Pose;
+import com.pedropathing.paths.Path;
+import com.pedropathing.ivy.Command;
+import com.pedropathing.ivy.Scheduler;
+import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.commands.Commands.*;
+import static com.pedropathing.ivy.groups.Groups.sequential;
+import static com.pedropathing.ivy.pedro.PedroCommands.follow;
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+
+import org.firstinspires.ftc.teamcode.pedro.Constants;
 //This is a test comment in the local file
 //Now I am dangerously changing in the remote.
 
 @Autonomous(name = "Red Auton Code", group = "Autonomous")
-public class RedAuto extends LinearOpMode {
+public class RedAuto extends LinearOpMode
+{
     DcMotor frontLeft;
 
     DcMotor frontRight;
@@ -58,9 +77,25 @@ public class RedAuto extends LinearOpMode {
     double previousTurretPower = 0;
     double maxPowerChange = 0.025;
 
+    private Follower follower;
+
+    private final PoseFactory poseFactory = PoseFactory.degrees();
+
+    private final Pose start = poseFactory.of(55.8769, 9.1014, 90);
+    private final Pose path1 = poseFactory.of(13.1674, 95.941, 90);
+
+    public Command autoRoutine()
+    {
+        return sequential(
+                shootFour(2000),
+                follow(follower, path1().with(Constants.foresightConfig.maxPathSpeed.at(0.5)))
+        );
+    }
+
 
     @Override
-    public void runOpMode() {
+    public void runOpMode()
+    {
         frontLeft = hardwareMap.get(DcMotor.class, "frontLeft");
         frontRight = hardwareMap.get(DcMotor.class, "frontRight");
         frontRight.setDirection(DcMotorSimple.Direction.REVERSE);
@@ -80,19 +115,37 @@ public class RedAuto extends LinearOpMode {
 
         PIDFCoefficients pidfCoefficients = new PIDFCoefficients(shooterP, 0, 0, shooterF);
         flywheel.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfCoefficients);
+
+        Scheduler.reset();
+        follower = org.firstinspires.ftc.teamcode.pedro.Constants.create(hardwareMap);
+        follower.setPose(start);
+        follower.update();
         waitForStart();
+        schedule(autoRoutine());
         telemetry.addData("Telemetry", "Called");
 
-        if (opModeIsActive())
+        if(opModeIsActive())
         {
+            follower.update();
+            Scheduler.execute();
 
-            shootFour(5000);
-            //intake.setPower(1267);
-            sleep(1000);
-            //shooter.setVelocity(0);
-            moveForward(6000);
+            telemetry.addData("x", follower.pose().x());
+            telemetry.addData("y", follower.pose().y());
+            telemetry.addData("heading", follower.pose().heading());
 
+            if (follower.currentPath() != null)
+            {
+                telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());
+                telemetry.addData("Path number", follower.pathIndex());
+            }
+
+            telemetry.update();
         }
+    }
+
+    public Path path1()
+    {
+        return Paths.line(start, path1).linear(start, path1);
     }
     public void setMotorsPower(double fLSpeed,double fRSpeed,double rLSpeed,double rRSpeed)//function to set all motors to the same speed
     {
@@ -118,17 +171,24 @@ public class RedAuto extends LinearOpMode {
         setMotorsPower(0,0,0,0);
     }
 
-    public void shootFour(int time)
+    public Command shootFour(int time)
     {
-
-        flywheel.setVelocity(ShootingVelocity);
-        sleep(2000);
-        intake.setPower(1);
-        transfer.setPower(-1);
-        sleep(time);
-        intake.setPower(0);
-        transfer.setPower(0);
-        flywheel.setVelocity(0);
+        return sequential(
+                instant(() -> flywheel.setVelocity(ShootingVelocity)),
+                waitMs(2000),                       // spin up
+                instant(() ->
+                {
+                    intake.setPower(1);
+                    transfer.setPower(-1);
+                }),
+                waitMs(time),                       // feed
+                instant(() ->
+                {
+                    intake.setPower(0);
+                    transfer.setPower(0);
+                    flywheel.setVelocity(0);
+                })
+        );
     }
     public double getDistanceMeters(double offset)/*Offset should be in Degrees*/
     {
