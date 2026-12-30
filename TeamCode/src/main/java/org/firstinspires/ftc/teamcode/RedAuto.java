@@ -117,7 +117,7 @@ public class RedAuto extends LinearOpMode
         flywheel.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfCoefficients);
 
         Scheduler.reset();
-        follower = org.firstinspires.ftc.teamcode.pedro.Constants.create(hardwareMap);
+        follower = Constants.create(hardwareMap);
         follower.setPose(start);
         follower.update();
         waitForStart();
